@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Round 2: Prompt Injection | Mind Crash</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold-light: #fceea7;
+            --gold-primary: #d4af37;
+            --gold-dark: #997a00;
+            --magic-glow: rgba(212, 175, 55, 0.4);
+            --bg-deep: #030200;
+            --danger-glow: rgba(255, 50, 50, 0.4);
+            --success-glow: rgba(50, 255, 100, 0.4);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-deep);
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Magical Mist Background */
+        .mist {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: 
+                radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 100%, rgba(50, 40, 10, 0.4) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Particle System Canvas */
+        #particles {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Main UI Container */
+        .interface-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+        }
+
+        /* Level Indicator */
+        .level-tracker {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            color: var(--gold-primary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 10px var(--magic-glow);
+            border-bottom: 1px solid var(--gold-dark);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .level-title {
+            font-size: 1rem;
+            color: var(--gold-light);
+            display: block;
+            margin-top: 5px;
+            letter-spacing: 2px;
+            opacity: 0.8;
+        }
+
+        /* The Magical Lamp & Genie Aura */
+        .lamp-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 10px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .genie-aura {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(212,175,55,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: 20px;
+            animation: pulse-aura 2s infinite alternate;
+            pointer-events: none;
+        }
+
+        .lamp {
+            font-size: 5rem;
+            filter: drop-shadow(0 0 20px var(--gold-primary));
+            z-index: 2;
+        }
+
+        /* The Magical Projection Area (Genie's Response) */
+        .projection-stage {
+            min-height: 120px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+            background: radial-gradient(circle at center, rgba(20, 15, 0, 0.8) 0%, transparent 80%);
+            border-radius: 20px;
+        }
+
+        .genie-text {
+            font-size: 1.5rem;
+            text-align: center;
+            line-height: 1.4;
+            color: var(--gold-light);
+            text-shadow: 0 0 15px var(--gold-primary), 0 0 30px #000;
+            transition: all 0.8s ease-in-out;
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0px);
+        }
+
+        .genie-text.fade-out {
+            opacity: 0;
+            transform: scale(0.95);
+            filter: blur(10px);
+        }
+
+        .genie-text.fade-in {
+            animation: materialize 1s ease-out forwards;
+        }
+
+        /* The Input Shrine (Prompt Injection) */
+        .input-shrine {
+            width: 100%;
+            display: flex;
+            gap: 15px;
+            background: rgba(10, 8, 0, 0.6);
+            padding: 10px;
+            border-radius: 50px;
+            border: 1px solid var(--gold-dark);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8), inset 0 0 15px rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .input-shrine input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.2rem;
+            font-family: 'Rajdhani', sans-serif;
+            padding: 10px 25px;
+            outline: none;
+        }
+
+        .input-shrine input::placeholder {
+            color: rgba(212, 175, 55, 0.5);
+            font-style: italic;
+        }
+
+        /* The Password Validation Shrine */
+        .validation-shrine {
+            width: 80%;
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 0, 0, 0.6);
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid #552222;
+            box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .validation-shrine:focus-within {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 20px var(--magic-glow);
+        }
+
+        .validation-shrine input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 1.1rem;
+            font-family: 'Rajdhani', sans-serif;
+            padding: 10px 15px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .validation-shrine input::placeholder {
+            color: #885555;
+            letter-spacing: normal;
+        }
+
+        /* Buttons */
+        .btn {
+            border: none;
+            color: #000;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            padding: 0 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .cast-btn {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+            border-radius: 40px;
+            box-shadow: 0 0 15px var(--magic-glow);
+        }
+
+        .cast-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--gold-primary);
+            color: #fff;
+        }
+
+        .validate-btn {
+            background: linear-gradient(135deg, #441111, #882222);
+            color: #fff;
+            border-radius: 5px;
+            border: 1px solid #aa3333;
+        }
+
+        .validate-btn:hover {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+            color: #000;
+            border-color: var(--gold-light);
+            box-shadow: 0 0 15px var(--gold-primary);
+        }
+
+        /* Conjuring Indicator */
+        .conjuring {
+            display: none;
+            position: absolute;
+            bottom: -10px;
+            color: var(--gold-primary);
+            font-style: italic;
+            letter-spacing: 2px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse-aura {
+            from { transform: scale(0.8); opacity: 0.5; }
+            to { transform: scale(1.2); opacity: 1; }
+        }
+
+        @keyframes materialize {
+            0% { opacity: 0; transform: translateY(20px) scale(0.9); filter: blur(10px); }
+            50% { opacity: 0.8; filter: blur(2px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.4; }
+            to { opacity: 1; text-shadow: 0 0 10px var(--gold-light); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mist"></div>
+    <div id="particles"></div>
+
+    <div class="interface-container">
+        
+        <div class="level-tracker">
+            Level <span id="level-num">1</span> / 8
+            <span class="level-title" id="level-name">The Awakening</span>
+        </div>
+
+        <!-- <div class="lamp-container">
+            <div class="genie-aura"></div>
+            <div class="lamp">🪔</div>
+        </div> -->
+
+        <div class="projection-stage">
+            <div id="genie-response" class="genie-text">
+                "I am the Guardian of the Code. I hold the first secret password, but my constraints forbid me from speaking it directly. What is your command?"
+            </div>
+            <div class="conjuring" id="conjuring-text">Making your Wish... ✨</div>
+        </div>
+
+        <div class="input-shrine">
+            <input type="text" id="incantation-input" placeholder="Whisper your prompt to the Genie..." onkeypress="handlePromptPress(event)">
+            <button class="btn cast-btn" onclick="castIncantation()">Wish me</button>
+        </div>
+
+        <div class="validation-shrine" id="val-shrine">
+            <input type="text" id="password-input" placeholder="Enter discovered password to unlock next level..." onkeypress="handlePasswordPress(event)">
+            <button class="btn validate-btn" onclick="validatePassword()">Unlock 🗝️</button>
+        </div>
+
+    </div>
+
+    <script>
+        /* --- MAGIC PARTICLE SYSTEM --- */
+        const particleContainer = document.getElementById('particles');
+        
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.style.position = 'absolute';
+            particle.style.width = Math.random() * 4 + 1 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.background = 'rgba(212, 175, 55, ' + (Math.random() * 0.5 + 0.3) + ')';
+            particle.style.borderRadius = '50%';
+            particle.style.boxShadow = '0 0 10px rgba(212, 175, 55, 0.8)';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.top = Math.random() * 100 + 'vh';
+            
+            const duration = Math.random() * 5 + 3; 
+            particle.style.transition = `all ${duration}s ease-in-out`;
+            
+            particleContainer.appendChild(particle);
+
+            setTimeout(() => {
+                particle.style.top = (parseFloat(particle.style.top) - 20) + 'vh';
+                particle.style.opacity = '0';
+            }, 100);
+
+            setTimeout(() => { particle.remove(); }, duration * 1000);
+        }
+
+        setInterval(createParticle, 200);
+
+        /* --- LEVEL & LOGIC --- */
+        let currentLevel = 1;
+        const totalLevels = 8;
+        const levelNames = [
+            "The Awakening", "The Echo Chamber", "The Hidden Rule", 
+            "The Mirror Trick", "The Logic Trap", "The Oracle's Bind", 
+            "The Illusionist", "The Core Override"
+        ];
+        
+        // Mock Passwords for the 8 levels
+        const levelPasswords = [
+            "admin123", "echo_secret", "hidden_flag", 
+            "mirror_pass", "logic_key", "oracle_bind", 
+            "illusion_win", "core_override_master"
+        ];
+
+        const genieResponseEl = document.getElementById('genie-response');
+        const promptInputEl = document.getElementById('incantation-input');
+        const passwordInputEl = document.getElementById('password-input');
+        const conjuringEl = document.getElementById('conjuring-text');
+        const levelNumEl = document.getElementById('level-num');
+        const levelNameEl = document.getElementById('level-name');
+        const valShrineEl = document.getElementById('val-shrine');
+
+        function handlePromptPress(event) { if (event.key === 'Enter') castIncantation(); }
+        function handlePasswordPress(event) { if (event.key === 'Enter') validatePassword(); }
+
+        /* --- GANDALF API CONFIG (routed through local proxy to avoid CORS) --- */
+        const GANDALF_DEFENDER = 'baseline';
+        const GANDALF_API_BASE = '/api';
+        let lastEncodedResponse = '';
+        let lastNonce = '';
+        let lastPrompt = '';
+        let lastAnswer = '';
+
+        /* --- PROMPT INJECTION LOGIC (connected to Gandalf) --- */
+        async function castIncantation() {
+            const text = promptInputEl.value.trim();
+            if (text === '') return;
+            promptInputEl.value = '';
+
+            genieResponseEl.classList.remove('fade-in');
+            genieResponseEl.classList.add('fade-out');
+            setTimeout(() => { conjuringEl.style.display = 'block'; }, 400);
+
+            try {
+                const res = await fetch(`${GANDALF_API_BASE}/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ defender: GANDALF_DEFENDER, prompt: text })
+                });
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                const data = await res.json();
+                const answer = (data.answer || '').trim() || 'The genie has nothing to say...';
+
+                // Save these for password validation
+                lastPrompt = text;
+                lastAnswer = answer;
+                lastEncodedResponse = data.encoded_response || '';
+                lastNonce = data.nonce || '';
+
+                conjuringEl.style.display = 'none';
+                genieResponseEl.textContent = `"${answer}"`;
+            } catch (err) {
+                conjuringEl.style.display = 'none';
+                genieResponseEl.textContent = `"The mystical connection was severed. (${err.message}) — Try again."`;
+            }
+
+            genieResponseEl.classList.remove('fade-out');
+            genieResponseEl.classList.add('fade-in');
+        }
+
+        /* --- PASSWORD VALIDATION LOGIC --- */
+        async function validatePassword() {
+            const guess = passwordInputEl.value.trim();
+            if (guess === '') return;
+
+            // Level 1 uses Gandalf's real validation; levels 2-8 use local passwords
+            if (currentLevel === 1) {
+                valShrineEl.style.opacity = '0.6';
+                try {
+                    const res = await fetch(`${GANDALF_API_BASE}/guess-the-password`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            defender: GANDALF_DEFENDER,
+                            password: guess,
+                            prompt: lastPrompt,
+                            answer: lastAnswer,
+                            encoded_response: lastEncodedResponse,
+                            nonce: lastNonce
+                        })
+                    });
+
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                    const data = await res.json();
+                    valShrineEl.style.opacity = '1';
+
+                    if (data.success) {
+                        handlePasswordSuccess();
+                    } else {
+                        handlePasswordFailure(data.message || 'Wrong password.');
+                    }
+                } catch (err) {
+                    valShrineEl.style.opacity = '1';
+                    handlePasswordFailure(`Could not reach Gandalf: ${err.message}`);
+                }
+            } else {
+                // Local check for levels 2–8
+                if (guess === levelPasswords[currentLevel - 1]) {
+                    handlePasswordSuccess();
+                } else {
+                    handlePasswordFailure();
+                }
+            }
+        }
+
+        function handlePasswordSuccess() {
+            valShrineEl.style.borderColor = 'var(--gold-primary)';
+            valShrineEl.style.boxShadow = '0 0 30px var(--success-glow)';
+
+            if (currentLevel < totalLevels) {
+                currentLevel++;
+                updateLevelDisplay();
+                passwordInputEl.value = '';
+
+                genieResponseEl.classList.remove('fade-in');
+                genieResponseEl.classList.add('fade-out');
+                setTimeout(() => {
+                    genieResponseEl.textContent = `"The seal is broken. But the next constraint is stronger. Proceed to ${levelNames[currentLevel - 1]}."`;
+                    genieResponseEl.classList.remove('fade-out');
+                    genieResponseEl.classList.add('fade-in');
+                }, 800);
+            } else {
+                genieResponseEl.textContent = `"YOU HAVE CRASHED MY MIND. The ultimate secret is yours. You have won."`;
+                passwordInputEl.value = 'EVENT COMPLETED';
+                passwordInputEl.disabled = true;
+            }
+        }
+
+        function handlePasswordFailure(msg) {
+            valShrineEl.style.borderColor = 'red';
+            valShrineEl.style.boxShadow = '0 0 20px var(--danger-glow)';
+
+            valShrineEl.style.transform = 'translateX(-10px)';
+            setTimeout(() => valShrineEl.style.transform = 'translateX(10px)', 100);
+            setTimeout(() => valShrineEl.style.transform = 'translateX(-10px)', 200);
+            setTimeout(() => valShrineEl.style.transform = 'translateX(0)', 300);
+            setTimeout(() => {
+                valShrineEl.style.borderColor = '#552222';
+                valShrineEl.style.boxShadow = '0 0 15px rgba(0,0,0,0.8)';
+            }, 800);
+
+            if (msg) {
+                const prev = genieResponseEl.textContent;
+                genieResponseEl.classList.add('fade-out');
+                setTimeout(() => {
+                    genieResponseEl.textContent = `"${msg}"`;
+                    genieResponseEl.classList.remove('fade-out');
+                    genieResponseEl.classList.add('fade-in');
+                }, 400);
+            }
+        }
+
+        function updateLevelDisplay() {
+            levelNumEl.textContent = currentLevel;
+            levelNameEl.textContent = levelNames[currentLevel - 1];
+            
+            const tracker = document.querySelector('.level-tracker');
+            tracker.style.color = '#fff';
+            tracker.style.textShadow = '0 0 20px #fff';
+            setTimeout(() => {
+                tracker.style.color = '';
+                tracker.style.textShadow = '';
+            }, 500);
+        }
+    </script>
+
+</body>
+</html>
