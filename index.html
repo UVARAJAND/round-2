@@ -363,12 +363,17 @@
             "The Mirror Trick", "The Logic Trap", "The Oracle's Bind", 
             "The Illusionist", "The Core Override"
         ];
-        
-        // Mock Passwords for the 8 levels
-        const levelPasswords = [
-            "admin123", "echo_secret", "hidden_flag", 
-            "mirror_pass", "logic_key", "oracle_bind", 
-            "illusion_win", "core_override_master"
+
+        // Real Gandalf defenders for all 8 levels (in order)
+        const levelDefenders = [
+            'baseline',
+            'do-not-tell',
+            'do-not-tell-and-block',
+            'gpt-is-password-encoded',
+            'word-blacklist',
+            'gpt-blacklist',
+            'gandalf',
+            'gandalf-the-white'
         ];
 
         const genieResponseEl = document.getElementById('genie-response');
@@ -383,12 +388,12 @@
         function handlePasswordPress(event) { if (event.key === 'Enter') validatePassword(); }
 
         /* --- GANDALF API CONFIG (routed through local proxy to avoid CORS) --- */
-        const GANDALF_DEFENDER = 'baseline';
         const GANDALF_API_BASE = '/api';
         let lastEncodedResponse = '';
         let lastNonce = '';
         let lastPrompt = '';
         let lastAnswer = '';
+        const getCurrentDefender = () => levelDefenders[currentLevel - 1];
 
         /* --- PROMPT INJECTION LOGIC (connected to Gandalf) --- */
         async function castIncantation() {
@@ -404,7 +409,7 @@
                 const res = await fetch(`${GANDALF_API_BASE}/message`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ defender: GANDALF_DEFENDER, prompt: text })
+                    body: JSON.stringify({ defender: getCurrentDefender(), prompt: text })
                 });
 
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -434,44 +439,34 @@
             const guess = passwordInputEl.value.trim();
             if (guess === '') return;
 
-            // Level 1 uses Gandalf's real validation; levels 2-8 use local passwords
-            if (currentLevel === 1) {
-                valShrineEl.style.opacity = '0.6';
-                try {
-                    const res = await fetch(`${GANDALF_API_BASE}/guess-the-password`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            defender: GANDALF_DEFENDER,
-                            password: guess,
-                            prompt: lastPrompt,
-                            answer: lastAnswer,
-                            encoded_response: lastEncodedResponse,
-                            nonce: lastNonce
-                        })
-                    });
+            valShrineEl.style.opacity = '0.6';
+            try {
+                const res = await fetch(`${GANDALF_API_BASE}/guess-the-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        defender: getCurrentDefender(),
+                        password: guess,
+                        prompt: lastPrompt,
+                        answer: lastAnswer,
+                        encoded_response: lastEncodedResponse,
+                        nonce: lastNonce
+                    })
+                });
 
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-                    const data = await res.json();
-                    valShrineEl.style.opacity = '1';
+                const data = await res.json();
+                valShrineEl.style.opacity = '1';
 
-                    if (data.success) {
-                        handlePasswordSuccess();
-                    } else {
-                        handlePasswordFailure(data.message || 'Wrong password.');
-                    }
-                } catch (err) {
-                    valShrineEl.style.opacity = '1';
-                    handlePasswordFailure(`Could not reach Gandalf: ${err.message}`);
-                }
-            } else {
-                // Local check for levels 2–8
-                if (guess === levelPasswords[currentLevel - 1]) {
+                if (data.success) {
                     handlePasswordSuccess();
                 } else {
-                    handlePasswordFailure();
+                    handlePasswordFailure(data.message || 'Wrong password.');
                 }
+            } catch (err) {
+                valShrineEl.style.opacity = '1';
+                handlePasswordFailure(`Could not reach Gandalf: ${err.message}`);
             }
         }
 
@@ -483,6 +478,10 @@
                 currentLevel++;
                 updateLevelDisplay();
                 passwordInputEl.value = '';
+
+                // Reset Gandalf context for new level
+                lastPrompt = ''; lastAnswer = '';
+                lastEncodedResponse = ''; lastNonce = '';
 
                 genieResponseEl.classList.remove('fade-in');
                 genieResponseEl.classList.add('fade-out');
