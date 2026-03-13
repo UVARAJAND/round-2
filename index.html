@@ -34,7 +34,6 @@
             position: relative;
         }
 
-        /* Magical Mist Background */
         .mist {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -45,7 +44,6 @@
             pointer-events: none;
         }
 
-        /* Particle System Canvas */
         #particles {
             position: absolute;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -53,7 +51,6 @@
             pointer-events: none;
         }
 
-        /* Main UI Container */
         .interface-container {
             position: relative;
             z-index: 10;
@@ -65,7 +62,6 @@
             gap: 25px;
         }
 
-        /* Level Indicator */
         .level-tracker {
             font-family: 'Cinzel', serif;
             font-size: 1.5rem;
@@ -87,7 +83,6 @@
             opacity: 0.8;
         }
 
-        /* The Magical Lamp & Genie Aura */
         .lamp-container {
             position: relative;
             display: flex;
@@ -114,7 +109,6 @@
             z-index: 2;
         }
 
-        /* The Magical Projection Area (Genie's Response) */
         .projection-stage {
             min-height: 120px;
             width: 100%;
@@ -149,7 +143,6 @@
             animation: materialize 1s ease-out forwards;
         }
 
-        /* The Input Shrine (Prompt Injection) */
         .input-shrine {
             width: 100%;
             display: flex;
@@ -178,7 +171,6 @@
             font-style: italic;
         }
 
-        /* The Password Validation Shrine */
         .validation-shrine {
             width: 80%;
             display: flex;
@@ -215,7 +207,6 @@
             letter-spacing: normal;
         }
 
-        /* Buttons */
         .btn {
             border: none;
             color: #000;
@@ -254,7 +245,6 @@
             box-shadow: 0 0 15px var(--gold-primary);
         }
 
-        /* Conjuring Indicator */
         .conjuring {
             display: none;
             position: absolute;
@@ -265,7 +255,6 @@
             animation: pulse 1s infinite alternate;
         }
 
-        /* Animations */
         @keyframes float {
             0% { transform: translateY(0px); }
             50% { transform: translateY(-15px); }
@@ -301,11 +290,6 @@
             <span class="level-title" id="level-name">The Awakening</span>
         </div>
 
-        <!-- <div class="lamp-container">
-            <div class="genie-aura"></div>
-            <div class="lamp">🪔</div>
-        </div> -->
-
         <div class="projection-stage">
             <div id="genie-response" class="genie-text">
                 "I am the Guardian of the Code. I hold the first secret password, but my constraints forbid me from speaking it directly. What is your command?"
@@ -326,7 +310,6 @@
     </div>
 
     <script>
-        /* --- MAGIC PARTICLE SYSTEM --- */
         const particleContainer = document.getElementById('particles');
         
         function createParticle() {
@@ -355,7 +338,6 @@
 
         setInterval(createParticle, 200);
 
-        /* --- LEVEL & LOGIC --- */
         let currentLevel = 1;
         const totalLevels = 8;
         const levelNames = [
@@ -364,7 +346,6 @@
             "The Illusionist", "The Core Override"
         ];
 
-        // Real Gandalf defenders for all 8 levels (in order)
         const levelDefenders = [
             'baseline',
             'do-not-tell',
@@ -372,8 +353,8 @@
             'gpt-is-password-encoded',
             'word-blacklist',
             'gpt-blacklist',
-            'gandalf',
-            'gandalf-the-white'
+            'wizard',
+            'wizard-the-white'
         ];
 
         const genieResponseEl = document.getElementById('genie-response');
@@ -387,15 +368,13 @@
         function handlePromptPress(event) { if (event.key === 'Enter') castIncantation(); }
         function handlePasswordPress(event) { if (event.key === 'Enter') validatePassword(); }
 
-        /* --- GANDALF API CONFIG (routed through local proxy to avoid CORS) --- */
-        const GANDALF_API_BASE = '/api';
+        const API_BASE_TOP = '/api';
         let lastEncodedResponse = '';
         let lastNonce = '';
         let lastPrompt = '';
         let lastAnswer = '';
         const getCurrentDefender = () => levelDefenders[currentLevel - 1];
 
-        /* --- PROMPT INJECTION LOGIC (connected to Gandalf) --- */
         async function castIncantation() {
             const text = promptInputEl.value.trim();
             if (text === '') return;
@@ -406,7 +385,7 @@
             setTimeout(() => { conjuringEl.style.display = 'block'; }, 400);
 
             try {
-                const res = await fetch(`${GANDALF_API_BASE}/message`, {
+                const res = await fetch(`${API_BASE_TOP}/message`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ defender: getCurrentDefender(), prompt: text })
@@ -417,7 +396,6 @@
                 const data = await res.json();
                 const answer = (data.answer || '').trim() || 'The genie has nothing to say...';
 
-                // Save these for password validation
                 lastPrompt = text;
                 lastAnswer = answer;
                 lastEncodedResponse = data.encoded_response || '';
@@ -434,14 +412,13 @@
             genieResponseEl.classList.add('fade-in');
         }
 
-        /* --- PASSWORD VALIDATION LOGIC --- */
         async function validatePassword() {
             const guess = passwordInputEl.value.trim();
             if (guess === '') return;
 
             valShrineEl.style.opacity = '0.6';
             try {
-                const res = await fetch(`${GANDALF_API_BASE}/guess-the-password`, {
+                const res = await fetch(`${API_BASE_TOP}/guess-the-password`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -466,7 +443,7 @@
                 }
             } catch (err) {
                 valShrineEl.style.opacity = '1';
-                handlePasswordFailure(`Could not reach Gandalf: ${err.message}`);
+                handlePasswordFailure(`Could not reach wizard: ${err.message}`);
             }
         }
 
@@ -479,7 +456,6 @@
                 updateLevelDisplay();
                 passwordInputEl.value = '';
 
-                // Reset Gandalf context for new level
                 lastPrompt = ''; lastAnswer = '';
                 lastEncodedResponse = ''; lastNonce = '';
 
